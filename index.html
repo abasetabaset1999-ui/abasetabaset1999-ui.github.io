@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revit Add-ins by Abdelbasset Mahmoud</title>
+<meta name="claude:search" content="Portfolio site for a set of Revit add-ins for electrical BIM work, by Eng. Abdelbasset Mahmoud. Visitors browse tools by task over an animated 3D building with cable trays and a tower crane. Dark blueprint look with copper accents.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08211f;--panel:rgba(12,52,48,.84);--ink:#eef4fb;--mute:#b4d2cc;--line:#2d6660;--copper:#f29a4a;--volt:#ffd23f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:1120px;margin:auto;padding:0 24px}
+h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1}
+h1{font-size:clamp(3rem,9vw,6.6rem);max-width:11ch}
+h2{font-size:clamp(2rem,4.5vw,3rem);margin-bottom:24px}
+section{padding:80px 0}
+.hero{padding:40px 0 24px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px;text-shadow:0 2px 18px var(--bg)}
+.hero p{max-width:46ch;color:var(--mute);font-size:1.15rem}
+a.btn,button{font:600 1rem Barlow,sans-serif;border:1px solid var(--copper);background:transparent;color:var(--ink);padding:12px 22px;cursor:pointer;text-decoration:none;border-radius:3px}
+a.btn.solid,button[aria-pressed=true]{background:var(--copper);color:#1c1005}
+a.btn:hover,button:hover{border-color:var(--volt)}
+:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.browser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+ul{list-style:none;padding:0;border-top:1px solid var(--line)}
+li button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);display:flex;justify-content:space-between}
+li button[aria-pressed=true]{background:var(--copper)}
+.detail{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--copper);padding:30px;align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
+.detail h3{font:700 2.2rem/1.1 'Barlow Condensed',sans-serif;margin-bottom:10px}
+.detail p{color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;background:var(--panel);padding:32px;border:1px solid var(--line)}
+.facts h3{color:var(--volt);font-size:1.15rem}
+.price{max-width:460px;background:var(--panel);border:2px solid var(--copper);border-radius:10px;padding:32px;display:flex;flex-direction:column;gap:14px}
+.price strong{font:700 3.4rem/1 'Barlow Condensed',sans-serif;color:var(--volt)}
+.price .btn{text-align:center}
+.off{opacity:.55;border-style:dashed!important}
+footer{padding:40px 0;color:var(--mute);font-size:.9rem;border-top:1px solid var(--line)}
+@media(max-width:760px){.browser{grid-template-columns:1fr}.detail{order:-1;position:static;min-height:230px}}
+.box3d{background:linear-gradient(160deg,rgba(22,78,72,.92),rgba(8,33,31,.92));border:2px solid var(--copper);border-radius:14px;box-shadow:6px 6px 0 #8a4f1f,12px 14px 30px rgba(0,0,0,.45);transition:transform .25s}
+.box3d:hover{transform:perspective(800px) rotateX(3deg) translateY(-5px)}
+.hero{align-items:center!important;text-align:center}
+.hero{gap:30px!important}
+.hero .box3d{width:100%;padding:36px 28px;max-width:820px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.hero h1{max-width:14ch}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:34px;max-width:760px;margin:auto;text-align:center}
+.prices .price{max-width:none}
+h2{text-align:center}
+#cats{justify-content:center}
+.facts .box3d{padding:24px;text-align:center}
+.facts svg{width:52px;height:52px;fill:none;stroke:var(--volt);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){.box3d:hover{transform:none}}
+.btn svg{height:1.15em;width:1.15em;vertical-align:-.2em}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main id="top">
+<div id="clock" style="width:max-content;margin:14px 0 0 auto;padding:8px 14px;border:1px solid var(--copper);border-radius:8px;background:var(--panel);font-variant-numeric:tabular-nums;font-weight:600"></div>
+<script>(function(){const c=document.getElementById('clock');function u(){c.textContent='🕒 '+new Date().toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}u();setInterval(u,1000)})();</script>
+<section class="hero"><div class="box3d"><h1>Abdelbasset Tools for Revit</h1><div class="row" style="justify-content:center"><a class="btn solid" href="https://www.linkedin.com/in/abdelbasset-mahmoud-400197221/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin" aria-hidden="true"></i> LinkedIn</a><a class="btn solid" href="https://www.facebook.com/abaset.mohmoud" target="_blank" rel="noopener"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</a></div></div><div class="box3d"><p>⚡ One Revit tab with electrical BIM tools.<br>📐 Faster dimensioning and annotation.<br>🔌 Cable selection and tray arrangement.<br>🔩 Tray supports and 🧭 3D routing.<br>🗂️ Model management.<br>🏗️ For Revit 2021 to 2026.<br>👷 By Eng. Abdelbasset Mahmoud, BIM Electrical Technical Office Engineer.</p></div></section>
+<section style="padding-top:20px">
+<video controls playsinline preload="metadata" src="demo.mp4" style="width:100%;border:1px solid var(--line);background:#000"></video>
+</section>
+<section style="padding-top:0">
+<h2>Price and order</h2>
+<div class="prices">
+<div class="price box3d"><strong>499 EGP</strong><p>Pay in Egypt. Order on WhatsApp.</p><a class="btn solid" href="https://wa.me/201012881047" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp 010 1288 1047</a></div>
+<div class="price box3d"><strong>$10</strong><p>Pay online in dollars through Gumroad.</p><a class="btn solid" href="https://abaset1999.gumroad.com/l/ekoiuo" target="_blank" rel="noopener">Buy on Gumroad</a></div>
+</div>
+<div class="row" style="justify-content:center;margin-top:34px"><a class="btn solid" href="https://www.linkedin.com/in/abdelbasset-mahmoud-400197221/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin" aria-hidden="true"></i> LinkedIn</a><a class="btn solid" href="https://www.facebook.com/abaset.mohmoud" target="_blank" rel="noopener"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</a></div>
+</section>
+<section id="tools">
+<h2>What you get</h2>
+<div class="row" id="cats"></div>
+<div class="facts" id="list" style="margin-top:24px;background:none;border:0;padding:0"></div>
+</section>
+<section>
+<h2>From model to site</h2>
+<div class="facts">
+<div><h3>Cleaner drawings</h3><p>Dimensioning and annotation tools cut repetitive clicks while preparing shop drawings.</p></div>
+<div><h3>Cable management</h3><p>Arrange cables in trays, size the tray and place supports from inside the model.</p></div>
+<div><h3>Coordination</h3><p>Manage linked models and work with project families without leaving Revit.</p></div>
+</div>
+</section>
+<section>
+<h2>Ready to order?</h2>
+<a class="btn solid" href="#top">Back to price and contacts</a>
+</section>
+<footer>The toolkit also includes third-party pyRevit tools: Boost tools by Tawfik Basyouni and the DIM tool by its original author. Autodesk and Revit are trademarks of Autodesk, Inc.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/js/fontawesome.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/js/brands.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=[
+['Drafting','Spot @ CL','Place spot annotations at centerlines.'],
+['Drafting','Auto Dimension','Create dimensions for elements in a view automatically.'],
+['Drafting','Measure Length','Get the length of selected runs.'],
+['Drafting','Fillet Lines','Round the corners between lines.'],
+['Drafting','Wire Break','Add break symbols where wires cross.'],
+['Drafting','DIM','Batch dimensioning across selected views.'],
+['Cables','El Sewedy Cable','Pick cables from El Sewedy data and tag their details.'],
+['Cables','Cable Tray Arrangement','Arrange cables in a section and check the required tray size.'],
+['Cables','Tray Supports','Place hanger supports along a cable tray. Needs the matching hanger family in the project.'],
+['Cables','3D Routing','Route services in 3D.'],
+['Model','Spaces from Rooms','Create MEP spaces from architectural rooms.'],
+['Model','Manage Links','Load and reload linked models, including from ACC.'],
+['Model','Family Gallery','Browse the families in your project and place them.']];
+const I={'Spot @ CL':'M24 6v36M6 24h36M24 14a10 10 0 100 20 10 10 0 100-20','Auto Dimension':'M8 12v24M40 12v24M8 24h32M14 19l-6 5 6 5M34 19l6 5-6 5','Measure Length':'M6 32L32 6l10 10-26 26zM14 24l5 5M20 18l5 5M26 12l5 5','Fillet Lines':'M10 40V24q0-14 14-14h16','Wire Break':'M4 24h13M31 24h13M17 24q7-14 14 0M24 6v36','DIM':'M8 8h32v32H8zM14 30h20M14 25v10M34 25v10','El Sewedy Cable':'M24 8a16 16 0 100 32 16 16 0 100-32M18 17a4 4 0 100 8 4 4 0 100-8M30 17a4 4 0 100 8 4 4 0 100-8M24 27a4 4 0 100 8 4 4 0 100-8','Cable Tray Arrangement':'M6 16v20h36V16M12 30a3 3 0 106 0 3 3 0 10-6 0M21 30a3 3 0 106 0 3 3 0 10-6 0M30 30a3 3 0 106 0 3 3 0 10-6 0','Tray Supports':'M6 6h36M14 6v30M34 6v30M8 36h32M14 28h20','3D Routing':'M6 38h14V20h16V10h6M36 6l6 4-6 4','Spaces from Rooms':'M8 8h32v32H8zM8 24h18M26 8v32','Manage Links':'M20 28l8-8M17 22l-5 5a7 7 0 0010 10l5-5M31 26l5-5a7 7 0 00-10-10l-5 5','Family Gallery':'M8 8h13v13H8zM27 8h13v13H27zM8 27h13v13H8zM27 27h13v13H27z'};
+let cat='All';
+const $=id=>document.getElementById(id);
+function draw(){
+ $('cats').replaceChildren(...['All','Drafting','Cables','Model'].map(c=>{const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;draw()};return b}));
+ const f=T.filter(t=>cat==='All'||t[0]===cat);
+ $('list').replaceChildren(...f.map(t=>{const d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p');d.className='box3d';d.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+I[t[1]]+'"/></svg>';h.textContent=t[1];p.textContent=t[2];d.append(h,p);return d}));
+}
+draw();
+(function(){
+if(!window.THREE)return;
+let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){return}
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,300),W=new THREE.Group();S.add(W);S.fog=new THREE.Fog(0x08211f,30,90);
+const mat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o});
+const steel=mat(0x49b3a4,.42),copper=mat(0xf29a4a,.9),volt=mat(0xffd23f,1),crane=mat(0xffd23f,.55);
+function box(w,h,d,x,y,z,m,p){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(p||W).add(b);return b}
+const X=[-8,-4,0,4,8],Z=[-5,0,5];
+X.forEach(x=>Z.forEach(z=>box(.14,13,.14,x,6.5,z,steel)));
+for(let f=1;f<=4;f++){const y=f*3.2;Z.forEach(z=>box(16,.1,.1,0,y,z,steel));X.forEach(x=>box(.1,.1,10,x,y,0,steel));
+ [-.35,.35].forEach(o=>box(16,.09,.09,0,y-.5,2.5+o,copper));
+ for(let x=-7.8;x<8;x+=.6)box(.06,.05,.7,x,y-.5,2.5,copper);
+ for(let x=-6;x<=6;x+=4){box(.04,.5,.04,x,y-.25,2.1,steel);box(.04,.5,.04,x,y-.25,2.9,steel)}}
+box(1,2,.5,-8.8,1,2.5,copper);box(.14,13,.14,-8,6.4,2.5,copper);
+const P=[];for(let i=0;i<24;i++){const s=box(.3,.14,.14,0,0,0,volt);s.userData={f:1+i%4,o:(i*3.7)%16};P.push(s)}
+box(.4,18,.4,12,9,-6,crane);for(let y=.5;y<18;y+=1)box(.75,.05,.75,12,y,-6,crane);
+const J=new THREE.Group();J.position.set(12,18,-6);W.add(J);box(15,.3,.3,-5,0,0,crane,J);box(1.4,.8,.8,3,-.3,0,crane,J);
+const hook=new THREE.Group();J.add(hook);box(.04,6,.04,0,-3,0,steel,hook);box(2.6,.2,.6,0,-6,0,copper,hook);
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.fov=w<h?68:45;C.updateProjectionMatrix();W.position.x=w>900?6:0}
+addEventListener('resize',size);size();
+let mx=0;addEventListener('pointermove',e=>mx=e.clientX/innerWidth-.5);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ms){const t=still?4:ms/1000,s=scrollY/Math.max(1,document.body.scrollHeight-innerHeight);
+ const a=.65+Math.sin(t*.12)*.25+s*1.6+mx*.25,d=34-s*8;
+ C.position.set(Math.sin(a)*d,11+s*9,Math.cos(a)*d);C.lookAt(0,7,0);
+ P.forEach(p=>p.position.set((p.userData.o+t*3)%16-8,p.userData.f*3.2-.38,2.5));
+ J.rotation.y=Math.sin(t*.25)*.9;hook.position.x=-7-Math.sin(t*.4)*3;
+ $('c').style.opacity=1-Math.min(.55,s*1.4);R.render(S,C);if(!still)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+if(still)addEventListener('scroll',()=>requestAnimationFrame(frame));
+})();
+</script>
+</body>
+</html>
